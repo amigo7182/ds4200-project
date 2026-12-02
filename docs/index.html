@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123632">
+  <meta name="description" content="Explore Washington's 6,028 CAFV-eligible 2025 model-year plug-in hybrid registrations by county, make, model, and electric-only range.">
+  <title>Plug-in Hybrids in Washington | DS 4200</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="assets/chart-data.js"></script>
+  <script defer src="charts.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="#top" aria-label="Washington plug-in hybrids, top of page">
+        <span class="monogram" aria-hidden="true">WA</span>
+        <span>Washington PHEVs</span>
+      </a>
+      <nav aria-label="Project sections">
+        <a href="#overview">Overview</a>
+        <a href="#explorer">County explorer</a>
+        <a href="#comparisons">Vehicle comparisons</a>
+        <a href="#sources">Sources</a>
+      </nav>
+      <span class="course">DS 4200</span>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="top" class="hero" aria-labelledby="hero-title">
+      <div class="hero-inner wrap">
+        <div class="hero-copy">
+          <p class="eyebrow">Washington State &middot; 2025 model year</p>
+          <h1 id="hero-title">Where Washington’s <em>plug-in hybrids</em> are registered</h1>
+          <p class="hero-summary">An exploration of eligible registrations across Washington, from statewide brand leaders to the models and registration rates that distinguish individual counties.</p>
+          <a class="button hero-button" href="#explorer">Explore the county map</a>
+        </div>
+        <figure class="hero-photo">
+          <img src="assets/puget-sound-cover.jpg" width="1400" height="933" alt="Illustrative view of a dark green crossover at a wooded overlook above Puget Sound." fetchpriority="high">
+          <figcaption>Puget Sound &middot; AI-generated editorial illustration</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="overview-band" id="overview">
+      <dl class="wrap stats">
+        <div><dt>Eligible registrations</dt><dd>6,028</dd></div>
+        <div><dt>Washington counties mapped</dt><dd>39</dd></div>
+        <div><dt>Share registered as Toyota or Kia</dt><dd>43.0<span>%</span></dd></div>
+      </dl>
+    </div>
+
+    <section class="wrap section statewide" aria-labelledby="statewide-title">
+      <div class="section-lead">
+        <p class="eyebrow">Statewide overview</p>
+        <h2 id="statewide-title">Toyota and Kia lead the state</h2>
+        <p>Which makes and models lead the statewide rankings, and how do those rankings change from county to county? We start with all 6,028 registrations, then use county comparisons to examine the local patterns.</p>
+        <p>The source is a Washington Department of Licensing registration snapshot with 16 original fields, including make, model, model year, county, vehicle type, CAFV eligibility, and electric range. We selected Washington registrations for 2025 model-year vehicles recorded as Clean Alternative Fuel Vehicle (CAFV) eligible. Every record in this subset is a plug-in hybrid (PHEV).</p>
+      </div>
+      <figure class="figure-card chart-card">
+        <div class="card-head"><h3>Statewide manufacturer ranking</h3><p>Top 10 manufacturers by registrations, plus Other</p></div>
+        <div class="chart-scroll" tabindex="0" role="region" aria-label="Scrollable manufacturer chart">
+          <img class="static-chart" src="assets/manufacturers.svg" alt="Toyota leads with 1,356 registrations, followed by Kia with 1,237, Volvo with 813, and BMW with 714." width="707" height="380">
+        </div>
+        <figcaption><strong>Takeaway.</strong> Toyota and Kia together account for 43.0% of the eligible registrations in the statewide sample.</figcaption>
+      </figure>
+    </section>
+
+    <section id="explorer" class="explorer-section" aria-labelledby="explorer-title">
+      <div class="wrap section">
+        <div class="section-lead explorer-lead">
+          <p class="eyebrow">County explorer</p>
+          <h2 id="explorer-title">Count and rate tell different stories</h2>
+          <p>Switch the map measure to compare raw registrations with registrations per 1,000 residents. Select a county on the map or in the menu to update the model ranking. Hover over or select a county for its count, population, rate, and leading manufacturer.</p>
+        </div>
+        <div class="explorer">
+          <div class="controls" aria-label="County and model filters">
+            <fieldset class="measure-control">
+              <legend>Map measure</legend>
+              <div class="segmented">
+                <label><input type="radio" name="map-measure" value="rate" checked><span>Per 1,000 residents</span></label>
+                <label><input type="radio" name="map-measure" value="count"><span>Total registrations</span></label>
+              </div>
+            </fieldset>
+            <label class="control-label" for="county-select">County
+              <select id="county-select"><option value="">All Washington</option></select>
+            </label>
+            <label class="control-label" for="make-select">Manufacturer
+              <select id="make-select"><option value="">All manufacturers</option></select>
+            </label>
+            <button class="reset-button" id="reset" type="button">Reset filters</button>
+          </div>
+          <noscript><p class="notice">Enable JavaScript to select a county, switch measures, and filter the model ranking. The statewide figures are shown below.</p></noscript>
+          <div class="explorer-grid">
+            <figure class="map-figure">
+              <div class="figure-heading"><h3>Registrations by county</h3><p id="map-scope">Registrations per 1,000 residents</p></div>
+              <div id="county-map" class="map-plot"><img src="assets/county-map.svg" alt="Washington county registration rate map. San Juan County has the highest rate." width="558" height="374"></div>
+              <div class="map-legend" aria-label="Map color scale">
+                <div class="legend-ramp" aria-hidden="true"></div>
+                <div id="legend-values" class="legend-values"><span>0</span><span>0.5</span><span>1.0</span><span>1.5</span><span>2.0</span><span>2.5</span></div>
+              </div>
+              <p id="county-details" class="county-details" aria-live="polite" hidden></p>
+              <figcaption><strong>Takeaway.</strong> King has the most registrations (2,797). San Juan leads per resident, with 2.48 per 1,000 from 46 registrations.</figcaption>
+            </figure>
+            <figure class="models-figure">
+              <div class="figure-heading"><h3>Most registered models</h3><p id="model-scope" aria-live="polite" aria-atomic="true">All Washington &middot; 6,028 matching registrations</p></div>
+              <div id="model-ranking" class="model-ranking">
+                <img src="assets/statewide-models.svg" alt="The Toyota RAV4 Prime leads the statewide model ranking with 1,124 registrations." width="526" height="325">
+              </div>
+              <figcaption><strong>Takeaway.</strong> The Toyota RAV4 Prime leads statewide with 1,124 registrations. Pick a county or make to compare the local ranking. Bars scale to the leading model in the current selection.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="comparisons" class="wrap section comparisons" aria-labelledby="brands-title">
+      <div class="section-lead">
+        <p class="eyebrow">Manufacturer mix</p>
+        <h2 id="brands-title">Local brand shares change the ranking</h2>
+        <p>Each row divides brand counts by all eligible registrations in that area. Counties with at least 30 registrations get their own row. The statewide baseline includes all counties.</p>
+      </div>
+      <figure class="figure-card chart-card">
+        <div class="card-head"><h3>Brand share by county</h3><p>Hover over or tap a cell to compare its share with the statewide baseline.</p></div>
+        <p class="mobile-chart-note">Swipe the chart to see all manufacturers.</p>
+        <div id="heatmap" class="chart-scroll interactive-chart" tabindex="0" role="region" aria-label="Scrollable brand share heatmap">
+          <img src="assets/brand-share.svg" alt="Heatmap of brand shares. Kia has 38.1% of the eligible registrations in Pierce and 24.3% in Snohomish, compared with 20.5% statewide." width="786" height="560">
+        </div>
+        <figcaption><strong>Takeaway.</strong> Toyota leads statewide, but Kia leads in Snohomish and Pierce. Kia accounts for 38.1% of Pierce’s eligible registrations, 17.6 percentage points above its statewide share.</figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap section range-section" aria-labelledby="range-title">
+      <div class="section-lead">
+        <p class="eyebrow">Electric-only range</p>
+        <h2 id="range-title">The most registered model ranks third on range</h2>
+        <p>Reported electric-only range varies from 30 to 54 miles among the 15 most registered models. The range analysis excludes five registrations with missing values.</p>
+      </div>
+      <figure class="figure-card chart-card">
+        <div class="card-head"><h3>Reported range of popular models</h3><p>15 models ordered by electric-only range</p></div>
+        <p class="mobile-chart-note">Swipe the chart to view the full scale.</p>
+        <div class="chart-scroll" tabindex="0" role="region" aria-label="Scrollable electric range chart">
+          <img class="static-chart" src="assets/electric-range.svg" alt="The Mercedes-Benz GLC-Class has the longest reported electric-only range at 54 miles, followed by the GLE-Class at 49 miles and the Toyota RAV4 Prime at 42 miles." width="693" height="430">
+        </div>
+        <figcaption><strong>Takeaway.</strong> The statewide registration leader, the RAV4 Prime, is rated at 42 electric-only miles. The Mercedes-Benz GLC-Class leads this range comparison at 54 miles.</figcaption>
+      </figure>
+    </section>
+
+    <section class="growth-section" aria-labelledby="growth-title">
+      <div class="wrap section">
+        <div class="section-lead">
+          <p class="eyebrow">Population context</p>
+          <h2 id="growth-title">Seven faster-growing counties have below-median rates</h2>
+          <p>We compare 2020–2025 population growth with the registration rate in each of Washington’s 39 counties. Hover over or tap a dot to see its underlying count and population.</p>
+        </div>
+        <figure class="figure-card chart-card">
+          <div class="card-head"><h3>Population growth and registration rates</h3><p>Dashed lines mark the unweighted county medians.</p></div>
+          <p class="mobile-chart-note">Swipe the chart to view the full scale.</p>
+          <div id="growth" class="chart-scroll interactive-chart" tabindex="0" role="region" aria-label="Scrollable county growth scatterplot">
+            <img src="assets/county-growth.svg" alt="Scatter plot of population growth and registration rates for 39 counties. Seven counties fall at or above the growth median and below the registration-rate median." width="715" height="482">
+          </div>
+          <figcaption><strong>Takeaway.</strong> Grant and Franklin grew fastest among the seven highlighted counties. Spokane has the most registrations in that group (220), with 0.39 per 1,000 residents, just below the county median of 0.41.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap section findings" aria-labelledby="findings-title">
+      <div class="section-lead">
+        <p class="eyebrow">Findings and limitations</p>
+        <h2 id="findings-title">What the registrations show</h2>
+      </div>
+      <div class="finding-grid">
+        <article><h3>Statewide leaders vary locally</h3><p>Toyota and Kia dominate the statewide cohort. The linked ranking and heatmap show how the mix changes when we compare individual counties.</p></article>
+        <article><h3>Geography depends on the denominator</h3><p>King leads in counts, while San Juan leads in rate. Read county rates alongside the counts. San Juan and Jefferson have high rates based on relatively few registrations.</p></article>
+        <article><h3>A broader cohort is the next step</h3><p>This snapshot covers CAFV-eligible 2025 model-year PHEVs. A broader cohort with battery-electric vehicles and other eligibility statuses could test how far these patterns extend. A series of registration snapshots could track change over time.</p></article>
+      </div>
+    </section>
+
+    <section id="sources" class="sources-section" aria-labelledby="sources-title">
+      <div class="wrap section sources-grid">
+        <div class="section-lead"><p class="eyebrow">Methods and references</p><h2 id="sources-title">About the data</h2>
+          <p>We count one vehicle registration per row. County rates divide eligible registrations by the April 1, 2025 resident population and multiply by 1,000. Growth compares April 1 population figures in 2020 and 2025. County markers are descriptive comparisons at the county level.</p>
+        </div>
+        <div class="source-lists">
+          <div>
+            <h3>Data sources</h3>
+            <ul>
+              <li><a href="https://data.wa.gov/Transportation/Electric-Vehicle-Population-Data/f6w7-q2d2">Washington DOL Electric Vehicle Population Data</a></li>
+              <li><a href="https://ofm.wa.gov/zh-TW/wp-content/uploads/sites/default/files/public/dataresearch/pop/april1/ofm_april1_poptrends.pdf#page=12">Washington OFM 2025 Population Trends, Table 3</a></li>
+              <li><a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-2-counties/">Natural Earth county boundaries</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Research references</h3>
+            <ul>
+              <li><a href="https://doi.org/10.1016/j.ijepes.2025.110894">Khan et al. (2025), Decoding “Eligibility Unknown”</a></li>
+              <li><a href="https://doi.org/10.1007/s42421-025-00136-2">Jordan et al. (2025), Seeing Is Believing</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div><strong>Washington PHEVs</strong><p>Amirkhan Assetov, Justin Cai, and Maverick Donald-Wright<br>DS 4200 &middot; Information Presentation and Data Visualization</p></div>
+      <a href="#top">Back to top</a>
+    </div>
+  </footer>
+  <div id="chart-tooltip" class="chart-tooltip" role="tooltip" hidden></div>
+</body>
+</html>
