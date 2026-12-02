@@ -122,6 +122,29 @@
         <h2 id="brands-title">Local brand shares change the ranking</h2>
         <p>Each row divides brand counts by all eligible registrations in that area. Counties with at least 30 registrations get their own row. The statewide baseline includes all counties.</p>
       </div>
+      <figure class="figure-card chart-card" id="county-treemap" aria-labelledby="treemap-title">
+        <div class="card-head">
+          <h3 id="treemap-title" tabindex="-1">Registrations by county and manufacturer</h3>
+          <p>Tile area shows registrations, and color identifies the manufacturer. Click any tile to open its county’s ranking.</p>
+        </div>
+        <div class="treemap-controls" hidden>
+          <button id="treemap-back" class="reset-button" type="button" hidden>Back to treemap</button>
+          <label for="treemap-county" class="control-label">County ranking
+            <select id="treemap-county"><option value="">Choose a county</option><option value="statewide">All Washington</option></select>
+          </label>
+        </div>
+        <div id="treemap-overview">
+          <p class="mobile-chart-note">Swipe to explore the tiles, or choose a county from the menu.</p>
+          <div id="treemap-tiles" class="chart-scroll treemap-plot" tabindex="0" role="region" aria-label="Scrollable county and manufacturer treemap"></div>
+          <noscript><p class="notice">Enable JavaScript to explore the treemap and county rankings.</p></noscript>
+        </div>
+        <div id="treemap-detail" class="treemap-detail" hidden>
+          <h4 id="treemap-rank-title" tabindex="-1"></h4>
+          <p id="treemap-rank-total" aria-live="polite"></p>
+          <div id="treemap-ranking"></div>
+        </div>
+        <figcaption><strong>Takeaway.</strong> King accounts for 46.4% of registrations. Open any county to compare how its manufacturer ranking differs from the statewide ranking.</figcaption>
+      </figure>
       <figure class="figure-card chart-card">
         <div class="card-head"><h3>Brand share by county</h3><p>Hover over or tap a cell to compare its share with the statewide baseline.</p></div>
         <p class="mobile-chart-note">Swipe the chart to see all manufacturers.</p>
@@ -153,7 +176,7 @@
         <div class="section-lead">
           <p class="eyebrow">Population context</p>
           <h2 id="growth-title">Seven faster-growing counties have below-median rates</h2>
-          <p>We compare 2020–2025 population growth with the registration rate in each of Washington’s 39 counties. Hover over or tap a dot to see its underlying count and population.</p>
+          <p>We compare 2020–2025 population growth with the registration rate in each of Washington’s 39 counties. Hover over any dot for its county name, registration count, and population.</p>
         </div>
         <figure class="figure-card chart-card">
           <div class="card-head"><h3>Population growth and registration rates</h3><p>Dashed lines mark the unweighted county medians.</p></div>
@@ -161,7 +184,7 @@
           <div id="growth" class="chart-scroll interactive-chart" tabindex="0" role="region" aria-label="Scrollable county growth scatterplot">
             <img src="assets/county-growth.svg" alt="Scatter plot of population growth and registration rates for 39 counties. Seven counties fall at or above the growth median and below the registration-rate median." width="715" height="482">
           </div>
-          <figcaption><strong>Takeaway.</strong> Grant and Franklin grew fastest among the seven highlighted counties. Spokane has the most registrations in that group (220), with 0.39 per 1,000 residents, just below the county median of 0.41.</figcaption>
+          <figcaption><strong>Takeaway.</strong> The county with the most registrations in the highlighted group had 220. Its rate of 0.39 per 1,000 residents was just below the county median of 0.41.</figcaption>
         </figure>
       </div>
     </section>

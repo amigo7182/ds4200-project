@@ -79,6 +79,67 @@ def county_colors(svg):
     return colors
 
 
+def squarify(counts, x, y, width, height):
+    """Fit descending counts into rectangles using the project's existing treemap layout."""
+    scale = width * height / sum(counts)
+    areas = [count * scale for count in counts]
+    rows = []
+
+    def worst_ratio(strip, side):
+        area = sum(strip)
+        return max(side**2 * max(strip) / area**2, area**2 / (side**2 * min(strip)))
+
+    while areas:
+        side = min(width, height)
+        strip = [areas.pop(0)]
+        while areas and worst_ratio([*strip, areas[0]], side) <= worst_ratio(strip, side):
+            strip.append(areas.pop(0))
+
+        if width >= height:
+            thickness = sum(strip) / height
+            offset = y
+            for area in strip:
+                length = area / thickness
+                rows.append([x, offset, thickness, length])
+                offset += length
+            x += thickness
+            width -= thickness
+        else:
+            thickness = sum(strip) / width
+            offset = x
+            for area in strip:
+                length = area / thickness
+                rows.append([offset, y, length, thickness])
+                offset += length
+            y += thickness
+            height -= thickness
+    return rows
+
+
+def county_treemap(scope):
+    by_county = scope["ev"].groupby(["county", "make"]).size().unstack(fill_value=0)
+    totals = by_county.sum(axis=1).sort_values(ascending=False, kind="stable")
+    width, height = 950, 440
+    counties = []
+    for (county, count), rect in zip(totals.items(), squarify(totals.tolist(), 0, 0, width, height)):
+        x, y, w, h = rect
+        makes = by_county.loc[county]
+        makes = makes[makes.gt(0)].sort_values(ascending=False, kind="stable")
+        inset = min(1.5, w / 8, h / 8)
+        has_header = w >= len(county) * 7 + 15 and h > 32
+        header = 21 if has_header else inset
+        inner = [x + inset, y + header, w - 2 * inset, h - header - inset]
+        brands = [
+            {"make": make, "count": int(n), "rect": [round(value, 3) for value in mark]}
+            for (make, n), mark in zip(makes.items(), squarify(makes.tolist(), *inner))
+        ]
+        counties.append({
+            "county": county, "count": int(count), "header": has_header,
+            "rect": [round(value, 3) for value in rect], "brands": brands,
+        })
+    return {"width": width, "height": height, "counties": counties}
+
+
 def write_website_assets(scope, charts, assets, rendered_dir):
     svgs = {}
     for name, chart in charts.items():
@@ -99,6 +160,7 @@ def write_website_assets(scope, charts, assets, rendered_dir):
         "counties": counties,
         "models": scope["model_counts"].to_dict("records"),
         "countColors": count_colors,
+        "treemap": county_treemap(scope),
         "brandShare": scope["heat_data"][["county", "brand", "registrations", "total", "share", "difference_pp"]].to_dict("records"),
         "growth": scope["county_growth"][["county", "registrations", "population", "rate", "growth"]].to_dict("records"),
         "svg": {name: svgs[name] for name in ("county-map", "brand-share", "county-growth")},

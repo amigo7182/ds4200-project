@@ -41,6 +41,14 @@ Linking the map and county menu to the ranking lets readers
 compare local models directly. The manufacturer menu narrows
 the results, and the reset button restores the statewide view.
 
+County and Manufacturer Treemap
+
+Rectangle area shows registrations. County borders and headers
+organize the manufacturer tiles, and each make keeps its color
+when the view switches to bars. Selecting a tile opens that
+county's full manufacturer ranking. The back button restores
+the statewide treemap. Hover reveals exact counts and shares.
+
 Manufacturer Share Heatmap
 
 The heatmap shows each make's percentage of eligible registrations

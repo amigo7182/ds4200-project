@@ -122,6 +122,16 @@ select { appearance: none; width: 100%; min-height: 40px; border: 1px solid #cad
 .model-list li:first-child .model-fill { background: #08736c; }
 .empty-message { color: var(--muted); background: #f3f7f4; border: 1px dashed #cdded3; border-radius: 9px; padding: 19px; font-size: .94rem; }
 
+.treemap-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; padding: 8px 25px 9px; }
+.treemap-controls .reset-button { margin-left: 0; }
+.treemap-plot svg { min-width: 610px; }
+.treemap-plot rect[data-county] { cursor: pointer; }
+.treemap-plot rect[data-county]:hover { stroke: #f8e4cc; stroke-width: 2.5; }
+.treemap-plot text { pointer-events: none; }
+.treemap-detail { max-width: 680px; padding: 10px 25px 24px; }
+.treemap-detail h4 { font-size: 1.08rem; margin: 0; }
+.treemap-detail p { color: var(--muted); font-size: .89rem; margin: 3px 0 12px; }
+
 .growth-section { background: #f0f5f0; border-block: 1px solid var(--line); }
 .finding-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 23px; }
 .finding-grid article { padding: 19px 19px 23px; border-top: 3px solid #3f9986; background: #edf5ef; border-radius: 0 0 10px 10px; }
