@@ -1,0 +1,4 @@
+altair[save]>=6.3,<7
+geopandas>=1.2,<2
+nbformat>=5.10,<6
+pandas>=2.2,<4
