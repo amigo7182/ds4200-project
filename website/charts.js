@@ -61,6 +61,8 @@ function hideTooltip() {
 }
 
 function bindChartTooltips(container, getInfo, allowTap = false) {
+  let tapStart = null;
+  const movedPastTap = event => Math.hypot(event.clientX - tapStart.x, event.clientY - tapStart.y) > 10;
   const inspect = event => {
     const mark = event.target.closest("[aria-label]");
     const info = mark && getInfo(mark);
@@ -71,10 +73,34 @@ function bindChartTooltips(container, getInfo, allowTap = false) {
     showTooltip(mark, info.title, info.fields, event.clientX, event.clientY);
   };
   container.addEventListener("pointermove", event => {
-    if (event.pointerType !== "touch") inspect(event);
+    if (event.pointerType !== "touch") {
+      inspect(event);
+    } else if (tapStart?.id === event.pointerId && movedPastTap(event)) {
+      tapStart = null;
+    }
   });
-  if (allowTap) container.addEventListener("click", inspect);
-  container.addEventListener("pointerleave", hideTooltip);
+  container.addEventListener("pointerleave", event => {
+    if (event.pointerType !== "touch") hideTooltip();
+  });
+  if (!allowTap) return;
+
+  container.addEventListener("pointerdown", event => {
+    if (event.pointerType === "touch" && event.isPrimary) {
+      tapStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    }
+  });
+  container.addEventListener("pointercancel", event => {
+    if (tapStart?.id === event.pointerId) tapStart = null;
+  });
+  container.addEventListener("pointerup", event => {
+    if (tapStart?.id !== event.pointerId) return;
+    const isTap = !movedPastTap(event);
+    tapStart = null;
+    if (isTap) inspect(event);
+  });
+  container.addEventListener("click", event => {
+    if (event.pointerType !== "touch" && !event.sourceCapabilities?.firesTouchEvents) inspect(event);
+  });
 }
 
 function renderInlineChart(container, svgName, title) {
@@ -309,6 +335,9 @@ if (charts) {
   loadMarketOpportunity(growth);
   loadHeatmap(growth);
 
+  document.addEventListener("pointerdown", event => {
+    if (event.pointerType === "touch") hideTooltip();
+  }, { capture: true, passive: true });
   window.addEventListener("scroll", hideTooltip, { passive: true, capture: true });
   window.addEventListener("resize", hideTooltip);
 }

@@ -83,6 +83,7 @@ figcaption strong { color: var(--forest); }
 .interactive-chart img, .interactive-chart svg { min-width: 595px; max-width: 920px; }
 #regression .mark-line, #heatmap .mark-text.role-mark { pointer-events: none; }
 #heatmap :is(img, svg) { max-width: 860px; }
+#heatmap .mark-rect.role-mark path { cursor: pointer; }
 
 .explorer-section { background: #edf4ee; border-block: 1px solid var(--line); }
 .explorer-lead { margin-bottom: 27px; }
