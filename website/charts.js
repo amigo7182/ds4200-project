@@ -77,14 +77,12 @@ function bindChartTooltips(container, getInfo, allowTap = false) {
   container.addEventListener("pointerleave", hideTooltip);
 }
 
-function enhanceInlineChart(id, svgName, title, fieldsFor, allowTap = true) {
-  const container = document.getElementById(id);
+function renderInlineChart(container, svgName, title) {
   container.innerHTML = charts.svg[svgName];
   container.querySelector("svg").setAttribute("aria-label", title);
-  bindChartTooltips(container, fieldsFor, allowTap);
 }
 
-function rankedBars(entries, label, fills) {
+function rankedBars(entries, label) {
   const max = entries[0][1];
   const list = element("ol", undefined, "model-list");
   list.setAttribute("aria-label", label);
@@ -96,7 +94,6 @@ function rankedBars(entries, label, fills) {
     track.setAttribute("aria-hidden", "true");
     const fill = element("span", undefined, "model-fill");
     fill.style.setProperty("--share", (count / max * 100) + "%");
-    if (fills) fill.style.backgroundColor = fills.get(model);
     track.append(fill);
     item.append(line, track);
     list.append(item);
@@ -220,155 +217,58 @@ function loadExplorer() {
 }
 
 
-function loadCountyTreemap() {
-  const view = document.querySelector("#county-treemap");
-  if (!view || !charts.treemap) return;
-  const select = view.querySelector("#treemap-county");
-  const back = view.querySelector("#treemap-back");
-  const overview = view.querySelector("#treemap-overview");
-  const detail = view.querySelector("#treemap-detail");
-  const plot = view.querySelector("#treemap-tiles");
-  const ranking = view.querySelector("#treemap-ranking");
-  const title = view.querySelector("#treemap-rank-title");
-  const totalText = view.querySelector("#treemap-rank-total");
-  const { width, height, counties } = charts.treemap;
-  const byCounty = new Map(counties.map(row => [row.county, row]));
-  const statewide = new Map();
+function loadRegression() {
+  const plot = document.getElementById("regression");
+  const select = document.getElementById("factor-select");
+  const correlation = document.getElementById("pearson-correlation");
+  const options = new Map(charts.regressionOptions.map(option => [option.factor, option]));
 
-  for (const county of counties) {
-    for (const { make, count } of county.brands) {
-      statewide.set(make, (statewide.get(make) || 0) + count);
-    }
-  }
-  const ordered = entries => [...entries].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  const statewideMakes = ordered(statewide);
-  const statewideTotal = statewideMakes.reduce((sum, [, count]) => sum + count, 0);
-  const palette = [
-    "#12655e", "#315d93", "#695091", "#9e4a26", "#a13e67",
-    "#466e31", "#705848", "#285d71", "#77572d", "#46578b",
-    "#ae3845", "#427171", "#80623b", "#644c78", "#496151",
-  ];
-  const fills = new Map(statewideMakes.map(([make], index) => [make, palette[index % palette.length]]));
-
-  function svgElement(tag, attributes, content) {
-    const mark = document.createElementNS("http://www.w3.org/2000/svg", tag);
-    for (const [name, value] of Object.entries(attributes)) mark.setAttribute(name, value);
-    if (content !== undefined) mark.textContent = content;
-    return mark;
-  }
-
-  function tile(rect, attributes) {
-    const [x, y, tileWidth, tileHeight] = rect;
-    return svgElement("rect", { x, y, width: tileWidth, height: tileHeight, ...attributes });
-  }
-
-  const svg = svgElement("svg", {
-    viewBox: `0 0 ${width} ${height}`, width, height, role: "img",
-    "aria-label": "Treemap of Washington registrations grouped by county and manufacturer",
-  });
-  const marks = document.createDocumentFragment();
-
-  for (const row of counties) {
-    const [x, y, tileWidth] = row.rect;
-    marks.append(tile(row.rect, {
-      fill: "#e8f0eb", stroke: "white", "stroke-width": 1.6,
-      "data-county": row.county, "aria-label": row.county + " County, " + countFormat.format(row.count) + " registrations",
-    }));
-    if (row.header) {
-      const text = row.county + " · " + countFormat.format(row.count);
-      marks.append(svgElement("text", {
-        x: x + 6, y: y + 14, "font-size": 13, "font-weight": 700, fill: "#162c2a",
-        "aria-hidden": "true",
-      }, tileWidth > text.length * 7 + 12 ? text : row.county));
-    }
-    for (const brand of row.brands) {
-      const [bx, by, bw, bh] = brand.rect;
-      marks.append(tile(brand.rect, {
-        fill: fills.get(brand.make), stroke: "white", "stroke-width": 0.9,
-        "data-county": row.county, "data-make": brand.make,
-        "aria-label": row.county + " County, " + brand.make + ", " + countFormat.format(brand.count) + " registrations",
-      }));
-      if (bw > brand.make.length * 7 + 12 && bh > 20) {
-        marks.append(svgElement("text", {
-          x: bx + 6, y: by + 15, fill: "white", "font-size": 13, "font-weight": 650,
-          "aria-hidden": "true",
-        }, brand.make));
-      }
-    }
-  }
-  svg.append(marks);
-  plot.replaceChildren(svg);
-
-  function showRanking(value, focusTitle) {
-    const row = byCounty.get(value);
-    const values = value === "statewide"
-      ? statewideMakes
-      : ordered(row ? row.brands.map(({ make, count }) => [make, count]) : []);
-    const total = value === "statewide" ? statewideTotal : (row?.count ?? 0);
-    title.textContent = value === "statewide" ? "Washington statewide manufacturer ranking" : value + " County manufacturer ranking";
-    const countLabel = total === 1 ? " registration" : " registrations";
-    totalText.textContent = countFormat.format(total) + countLabel;
-    if (!values.length) {
-      ranking.replaceChildren(element("p", "No registrations in this county.", "empty-message"));
-    } else {
-      ranking.replaceChildren(rankedBars(values, "Manufacturers ranked by registration count", fills));
-    }
+  function updatePlot() {
+    const { factor, correlation: pearson, svg } = options.get(select.value);
     hideTooltip();
-    overview.hidden = true;
-    detail.hidden = false;
-    back.hidden = false;
-    select.value = value;
-    if (focusTitle) title.focus();
+    renderInlineChart(plot, svg, factor + " and PHEV registrations per 1,000 residents");
+    correlation.textContent = "Pearson r = " + pearson.toFixed(3);
   }
 
-  function showOverview(returnFocus) {
-    hideTooltip();
-    detail.hidden = true;
-    back.hidden = true;
-    overview.hidden = false;
-    select.value = "";
-    if (returnFocus) plot.focus();
-  }
-
-  addOptions(select, charts.counties.map(row => row.county));
-  view.querySelector(".treemap-controls").hidden = false;
-  back.addEventListener("click", () => showOverview(true));
-  select.addEventListener("change", () => {
-    if (select.value) showRanking(select.value, false);
-    else showOverview(false);
-  });
-  plot.addEventListener("click", event => {
-    const mark = event.target.closest("[data-county]");
-    if (mark) showRanking(mark.dataset.county, true);
-  });
+  addOptions(select, options.keys());
+  select.parentElement.hidden = false;
+  select.addEventListener("change", updatePlot);
   bindChartTooltips(plot, mark => {
-    const row = byCounty.get(mark.dataset.county);
-    if (!row) return null;
-    const brand = row.brands.find(brand => brand.make === mark.dataset.make);
-    return brand ? {
-      title: row.county + " County · " + brand.make,
+    const data = new Map(selectTooltipFields(mark.getAttribute("aria-label")));
+    return data.has("County") && {
+      title: data.get("County") + " County",
       fields: [
-        ["Registrations", countFormat.format(brand.count)],
-        ["County share", shareFormat.format(brand.count / row.count)],
-      ],
-    } : {
-      title: row.county + " County",
-      fields: [
-        ["Registrations", countFormat.format(row.count)],
-        ["Statewide share", shareFormat.format(row.count / statewideTotal)],
+        [select.value, data.get("Factor value")],
+        ["Per 1,000 residents", data.get("Registration rate")],
+        ["Registrations", data.get("Registrations")],
+        ["2025 population", data.get("Population")],
       ],
     };
-  });
+  }, true);
+  updatePlot();
 }
 
-if (charts) {
-  loadExplorer();
-  loadCountyTreemap();
+function loadHeatmap(growth) {
+  const plot = document.getElementById("heatmap");
+  const select = document.getElementById("market-select");
+  const status = document.getElementById("heatmap-status");
   const brandKey = (county, make) => county + "|" + make;
   const brandShares = new Map(charts.brandShare.map(row => [brandKey(row.county, row.brand), row]));
-  const growth = new Map(charts.growth.map(row => [row.county, row]));
+  const counties = new Set(charts.brandShare.map(row => row.county).filter(county => county !== "Statewide"));
 
-  enhanceInlineChart("heatmap", "brand-share", "Brand share by county", mark => {
+  function updatePlot() {
+    const category = select.value;
+    const svg = category ? "brand-share-" + (charts.marketCategories.indexOf(category) + 1) : "brand-share";
+    const count = [...counties].filter(county => !category || growth.get(county).category === category).length;
+    hideTooltip();
+    renderInlineChart(plot, svg, "Brand share by county · " + (category || "All counties"));
+    status.textContent = count + (count === 1 ? " county" : " counties") + " and the statewide benchmark";
+  }
+
+  addOptions(select, charts.marketCategories);
+  select.closest(".chart-controls").hidden = false;
+  select.addEventListener("change", updatePlot);
+  bindChartTooltips(plot, mark => {
     const data = new Map(selectTooltipFields(mark.getAttribute("aria-label")));
     const row = brandShares.get(brandKey(data.get("Area"), data.get("Manufacturer")));
     return row && {
@@ -379,20 +279,36 @@ if (charts) {
         ["Registrations", countFormat.format(row.registrations) + " of " + countFormat.format(row.total)],
       ],
     };
-  });
-  enhanceInlineChart("growth", "county-growth", "County population growth and registration rates", mark => {
+  }, true);
+  updatePlot();
+}
+
+function loadMarketOpportunity(growth) {
+  const plot = document.getElementById("growth");
+  renderInlineChart(plot, "county-growth", "Market opportunity by county");
+  bindChartTooltips(plot, mark => {
     const data = new Map(selectTooltipFields(mark.getAttribute("aria-label")));
     const row = growth.get(data.get("County"));
     return row && {
       title: row.county + " County",
       fields: [
+        ["Market category", row.category],
         ["2020–2025 growth", growthFormat.format(row.growth)],
         ["Per 1,000 residents", rateFormat.format(row.rate)],
         ["Registrations", countFormat.format(row.registrations)],
         ["2025 population", countFormat.format(row.population)],
       ],
     };
-  }, false);
+  });
+}
+
+if (charts) {
+  const growth = new Map(charts.growth.map(row => [row.county, row]));
+  loadExplorer();
+  loadRegression();
+  loadMarketOpportunity(growth);
+  loadHeatmap(growth);
+
   window.addEventListener("scroll", hideTooltip, { passive: true, capture: true });
   window.addEventListener("resize", hideTooltip);
 }

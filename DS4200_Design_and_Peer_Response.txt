@@ -4,15 +4,15 @@ DS 4200 Information Presentation and Data Visualization
 
 Published Website
 
-Add the public GitHub Pages URL once the site is published.
+https://amigo7182.github.io/ds4200-project/
 
 Scope
 
 The site compares 6,028 Washington registrations for CAFV-eligible
-2025 model-year plug-in hybrids. We start with the statewide count
-by make, show the differences in county rates and rankings, then
-compare brand share, electric-only range, and population growth.
-The counts come from one registration snapshot.
+2025 model-year plug-in hybrids from a single snapshot. It moves from
+statewide manufacturer counts to county rates and model rankings,
+then examines socioeconomic factors, electric-only range, and the
+relationship between market categories and local brand shares.
 
 Statewide Manufacturer Ranking
 
@@ -41,23 +41,21 @@ Linking the map and county menu to the ranking lets readers
 compare local models directly. The manufacturer menu narrows
 the results, and the reset button restores the statewide view.
 
-County and Manufacturer Treemap
+Socioeconomic Regression Scatterplot
 
-Rectangle area shows registrations. County borders and headers
-organize the manufacturer tiles, and each make keeps its color
-when the view switches to bars. Selecting a tile opens that
-county's full manufacturer ranking. The back button restores
-the statewide treemap. Hover reveals exact counts and shares.
+The factor menu updates the horizontal axis and linear fit while
+keeping the county registration rate on the vertical axis. Circle
+area represents population, and the dashed line and Pearson
+correlation summarize the association for the selected factor.
+Hover or tap reveals the county's underlying values.
 
-Manufacturer Share Heatmap
+Electric-only Range Box Plots
 
-The heatmap shows each make's percentage of eligible registrations
-within a county. The statewide row supplies a single reference
-point. Counts in the row labels show the size of each denominator.
-The annotated cells support quick scanning, and hover or tap
-reveals the difference from statewide share in percentage points.
-Counties with fewer than 30 registrations are included in the
-statewide row and omitted from the separate county rows.
+The five most registered manufacturers share one mileage scale.
+Each box shows the middle half of reported ranges, the dark line
+marks the median, and whiskers mark the full range. The calculation
+counts each registration with a reported range so the distribution
+reflects how often its associated vehicle configurations appear.
 
 Electric-only Range Dot Plot
 
@@ -67,14 +65,24 @@ mile values, and the descending model order makes it easy to see
 where the statewide registration leader falls. The range analysis
 uses reported values and excludes five records with no range.
 
-Population Growth Scatterplot
+Market Opportunity Scatterplot
 
 Equal-size dots give every county the same visual weight. Dashed
 lines show the unweighted county medians for 2020–2025 population
-growth and eligible registrations per 1,000 residents. Teal marks
-identify counties with at least median growth and below-median
-rates. The tooltip provides the registration count and population
-needed to interpret individual rates. The comparison is descriptive.
+growth and eligible registrations per 1,000 residents. Four colors
+and a matching legend identify the market categories. The tooltip
+provides the category, registration count, and population needed
+to interpret each county's rate.
+
+Manufacturer Share Heatmap
+
+The heatmap filters counties using the scatterplot's market
+categories and retains the statewide benchmark in every view.
+The five visible manufacturers' shares use all eligible
+registrations in each area, including makes outside the display.
+Cell labels show shares, and hover or tap reveals the difference
+from the statewide share in percentage points. Counties with
+fewer than 30 registrations contribute to the statewide row.
 
 Response to Presentation Peer Feedback
 
