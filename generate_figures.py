@@ -1,7 +1,7 @@
 """Export the notebook's Altair figures and aggregate data for the static website."""
 
 import argparse
-from io import BytesIO
+from io import StringIO
 import json
 from pathlib import Path
 import re
@@ -99,7 +99,29 @@ def socioeconomic_charts(root, style):
     return figures, options
 
 
-def build_charts(scope, growth):
+def brand_share_data(scope):
+    """Repeat the notebook's brand-share calculation for every county with a registration.
+
+    The notebook heatmap keeps only counties with at least MIN_COUNTY_REGISTRATIONS, which
+    leaves almost no rows for the low-rate market categories. The website's category views
+    need the smaller counties too, so this adds them without changing the notebook's rows.
+    """
+    brands, order = scope["brands"], scope["heat_order"]
+    table = pd.crosstab(brands["county"], brands["brand"]).reindex(
+        index=scope["county_counts"].index, columns=order, fill_value=0,
+    )
+    table.loc["Statewide"] = brands["brand"].value_counts().reindex(order, fill_value=0)
+    data = table.stack().rename("registrations").reset_index()
+    data["total"] = data.groupby("county")["registrations"].transform("sum")
+    data["share"] = data["registrations"] / data["total"]
+    data["difference_pp"] = ((data["share"] - data["brand"].map(scope["statewide_share"])) * 100).round(1)
+    data["row"] = data["county"] + "  ·  " + data["total"].map("{:,}".format)
+    notebook_rows = data.loc[data["county"].isin(scope["heat_data"]["county"])].reset_index(drop=True)
+    pd.testing.assert_frame_equal(notebook_rows, scope["heat_data"])
+    return data
+
+
+def build_charts(scope, growth, heat_data):
     county_data = scope["county_summary"].drop(columns="population_2020")
     colors = scope["SEQUENTIAL"]
     style = scope["style"]
@@ -166,11 +188,27 @@ def build_charts(scope, growth):
     ))
     growth_chart = style((scope["growth_rule"] + scope["rate_rule"] + growth_dots).properties(width=625, height=360))
 
-    # Filter the display after the notebook calculates shares from all registrations.
-    heatmap = website_figure(scope["heatmap"], 570).transform_filter(
-        ~alt.FieldOneOfPredicate(field="brand", oneOf=HIDDEN_HEATMAP_BRANDS),
-    )
-    heatmaps = {"brand-share": heatmap}
+    # Reuse the notebook heatmap with rows for every county. The overview keeps the notebook's
+    # cutoff. Category views list all of their counties and fade the rows below it, because
+    # a handful of registrations can swing a share. Clamping keeps the notebook's color
+    # domain, so faded rows with very high shares do not stretch the scale for the others.
+    minimum = scope["MIN_COUNTY_REGISTRATIONS"]
+    small_sample = (alt.datum.total < minimum) & (alt.datum.county != "Statewide")
+    rows = heat_data.drop_duplicates("county").sort_values("total", ascending=False, kind="stable")["row"].tolist()
+    cells, labels = (layer.copy(deep=True) for layer in scope["heatmap"].layer)
+    for layer in (cells, labels):
+        layer.encoding.y["sort"] = rows
+    cells.encoding.color["scale"]["clamp"] = True
+    cells = cells.encode(opacity=alt.when(small_sample).then(alt.value(0.4)).otherwise(alt.value(1)))
+    label_color = labels.encoding.color
+    label_color["condition"] = [{"test": small_sample, "value": label_color["value"]}, *label_color["condition"]]
+
+    heatmap = website_figure(scope["heatmap"], 570)
+    heatmap.data = heat_data
+    heatmap.layer = [cells, labels]
+    # Filter the display after calculating shares from all registrations.
+    heatmap = heatmap.transform_filter(~alt.FieldOneOfPredicate(field="brand", oneOf=HIDDEN_HEATMAP_BRANDS))
+    heatmaps = {"brand-share": heatmap.transform_filter(alt.datum.total >= minimum)}
     for index, category in enumerate(MARKET_COLORS, 1):
         counties = growth.loc[growth["category"].eq(category), "county"].tolist()
         heatmaps[f"brand-share-{index}"] = heatmap.transform_filter(
@@ -200,15 +238,15 @@ def county_colors(svg):
     return colors
 
 
-def write_website_assets(scope, charts, assets, rendered_dir, growth, regression_options):
+def write_website_assets(scope, charts, assets, rendered_dir, growth, heat_data, regression_options):
     svgs = {}
     for name, chart in charts.items():
         if rendered_dir:
             svgs[name] = (rendered_dir / f"{name}.svg").read_text(encoding="utf-8")
         else:
-            stream = BytesIO()
+            stream = StringIO()
             chart.save(stream, format="svg")
-            svgs[name] = stream.getvalue().decode("utf-8")
+            svgs[name] = stream.getvalue()
         if name != "county-count" and not name.startswith(("brand-share-", "socioeconomic-")):
             (assets / f"{name}.svg").write_text(svgs[name], encoding="utf-8")
 
@@ -216,13 +254,14 @@ def write_website_assets(scope, charts, assets, rendered_dir, growth, regression
     counties = scope["county_summary"][fields].sort_values("county").to_dict("records")
     count_colors = county_colors(svgs["county-count"])
     assert set(count_colors) == set(county_colors(svgs["county-map"])) == {row["county"] for row in counties}
-    heat_data = scope["heat_data"].loc[~scope["heat_data"]["brand"].isin(HIDDEN_HEATMAP_BRANDS)]
+    heat_data = heat_data.loc[~heat_data["brand"].isin(HIDDEN_HEATMAP_BRANDS)]
     data = {
         "counties": counties,
         "models": scope["model_counts"].to_dict("records"),
         "countColors": count_colors,
         "regressionOptions": regression_options,
         "marketCategories": list(MARKET_COLORS),
+        "minCountyRegistrations": int(scope["MIN_COUNTY_REGISTRATIONS"]),
         "brandShare": heat_data[["county", "brand", "registrations", "total", "share", "difference_pp"]].to_dict("records"),
         "growth": growth[["county", "registrations", "population", "rate", "growth", "category"]].to_dict("records"),
         "svg": {name: svg for name, svg in svgs.items()
@@ -241,7 +280,8 @@ def main():
     scope = run_notebook(root)
     growth = scope["county_growth"].assign(category=market_categories(scope["county_growth"]))
     regression, options = socioeconomic_charts(root, scope["style"])
-    charts = {**build_charts(scope, growth), **regression}
+    heat_data = brand_share_data(scope)
+    charts = {**build_charts(scope, growth, heat_data), **regression}
     if args.specs_dir:
         args.specs_dir.mkdir(parents=True, exist_ok=True)
         for name, chart in charts.items():
@@ -250,7 +290,7 @@ def main():
             return
     assets = root / "website" / "assets"
     assets.mkdir(parents=True, exist_ok=True)
-    write_website_assets(scope, charts, assets, args.rendered_dir, growth, options)
+    write_website_assets(scope, charts, assets, args.rendered_dir, growth, heat_data, options)
 
 
 if __name__ == "__main__":

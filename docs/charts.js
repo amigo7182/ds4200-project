@@ -278,17 +278,36 @@ function loadHeatmap(growth) {
   const plot = document.getElementById("heatmap");
   const select = document.getElementById("market-select");
   const status = document.getElementById("heatmap-status");
+  const minimum = charts.minCountyRegistrations;
   const brandKey = (county, make) => county + "|" + make;
   const brandShares = new Map(charts.brandShare.map(row => [brandKey(row.county, row.brand), row]));
-  const counties = new Set(charts.brandShare.map(row => row.county).filter(county => county !== "Statewide"));
+  // Every county with at least one registration has rows; the default view shows only those above the cutoff.
+  const totals = new Map(charts.brandShare.filter(row => row.county !== "Statewide").map(row => [row.county, row.total]));
+  const isSmall = county => county !== "Statewide" && totals.get(county) < minimum;
+  const plural = (count, one, many) => count + " " + (count === 1 ? one : many);
+  const listFormat = new Intl.ListFormat("en", { type: "conjunction" });
+
+  function heatmapStatus(category) {
+    if (!category) {
+      const count = [...totals.keys()].filter(county => !isSmall(county)).length;
+      return plural(count, "county", "counties") + " and the statewide benchmark";
+    }
+    const members = [...growth.values()].filter(row => row.category === category).map(row => row.county);
+    const shown = members.filter(county => totals.has(county));
+    const faded = shown.filter(isSmall).length;
+    const missing = members.filter(county => !totals.has(county));
+    const parts = [plural(shown.length, "county", "counties") + " and the statewide benchmark"];
+    if (faded) parts.push(plural(faded, "faded row has", "faded rows have") + " fewer than " + minimum + " registrations");
+    if (missing.length) parts.push(listFormat.format(missing) + (missing.length === 1 ? " has" : " have") + " no registrations");
+    return parts.join(" · ");
+  }
 
   function updatePlot() {
     const category = select.value;
     const svg = category ? "brand-share-" + (charts.marketCategories.indexOf(category) + 1) : "brand-share";
-    const count = [...counties].filter(county => !category || growth.get(county).category === category).length;
     hideTooltip();
-    renderInlineChart(plot, svg, "Brand share by county · " + (category || "All counties"));
-    status.textContent = count + (count === 1 ? " county" : " counties") + " and the statewide benchmark";
+    renderInlineChart(plot, svg, "Brand share by county · " + select.selectedOptions[0].textContent);
+    status.textContent = heatmapStatus(category);
   }
 
   addOptions(select, charts.marketCategories);
@@ -297,14 +316,13 @@ function loadHeatmap(growth) {
   bindChartTooltips(plot, mark => {
     const data = new Map(selectTooltipFields(mark.getAttribute("aria-label")));
     const row = brandShares.get(brandKey(data.get("Area"), data.get("Manufacturer")));
-    return row && {
-      title: row.county + " · " + row.brand,
-      fields: [
-        ["Brand share", shareFormat.format(row.share)],
-        ["Versus statewide", changeFormat.format(row.difference_pp) + " pp"],
-        ["Registrations", countFormat.format(row.registrations) + " of " + countFormat.format(row.total)],
-      ],
-    };
+    const fields = row && [
+      ["Brand share", shareFormat.format(row.share)],
+      ["Versus statewide", changeFormat.format(row.difference_pp) + " pp"],
+      ["Registrations", countFormat.format(row.registrations) + " of " + countFormat.format(row.total)],
+    ];
+    if (row && isSmall(row.county)) fields.push(["Note", "Small sample: fewer than " + minimum + " registrations"]);
+    return row && { title: row.county + " · " + row.brand, fields };
   }, true);
   updatePlot();
 }

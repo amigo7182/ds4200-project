@@ -78,11 +78,15 @@ Manufacturer Share Heatmap
 
 The heatmap filters counties using the scatterplot's market
 categories and retains the statewide benchmark in every view.
-The five visible manufacturers' shares use all eligible
-registrations in each area, including makes outside the display.
-Cell labels show shares, and hover or tap reveals the difference
-from the statewide share in percentage points. Counties with
-fewer than 30 registrations contribute to the statewide row.
+The default view lists counties with at least 30 registrations.
+Each market category shows all of its counties that have
+registrations, because the low-rate categories have few counties
+above that threshold. Rows under 30 registrations are faded, and
+their tooltips flag the small sample. The five visible
+manufacturers' shares use all eligible registrations in each
+area, including makes outside the display. Cell labels show
+shares, and hover or tap reveals the difference from the
+statewide share in percentage points.
 
 Response to Presentation Peer Feedback
 

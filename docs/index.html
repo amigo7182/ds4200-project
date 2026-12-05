@@ -8,8 +8,8 @@
   <title>Plug-in Hybrids in Washington | DS 4200</title>
   <!-- Refresh these SHA-256 prefixes when the assets change so browsers fetch the matching versions. -->
   <link rel="stylesheet" href="styles.css?v=453f1f8162a3">
-  <script defer src="assets/chart-data.js?v=9c59c0b5c7b8"></script>
-  <script defer src="charts.js?v=c92ce5c5fa9f"></script>
+  <script defer src="assets/chart-data.js?v=d60b050810b9"></script>
+  <script defer src="charts.js?v=8ebc4227be89"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -188,12 +188,12 @@
         <figure class="figure-card chart-card" aria-labelledby="heatmap-title">
           <div class="card-head">
             <h3 id="heatmap-title">Brand share by county</h3>
-            <p>Use the scatterplot’s market categories to filter counties with at least 30 registrations. Shares use all eligible registrations in each area. Hover over or tap a cell to compare it with the statewide benchmark.</p>
+            <p>The default view lists counties with at least 30 registrations. Choose one of the scatterplot’s market categories to see every county in it. Faded rows have fewer than 30 registrations, so a few vehicles can shift their shares. Shares use all eligible registrations in each area. Hover over or tap a cell to compare it with the statewide benchmark.</p>
           </div>
           <div class="chart-controls" hidden>
             <div class="control-label">
               <label for="market-select">Market category</label>
-              <select id="market-select"><option value="">All counties</option></select>
+              <select id="market-select"><option value="">Counties with 30+ registrations</option></select>
             </div>
             <p id="heatmap-status" class="chart-status" aria-live="polite" aria-atomic="true"></p>
           </div>
